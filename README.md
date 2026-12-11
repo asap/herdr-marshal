@@ -34,6 +34,7 @@ The same two commands are the `preview` and `configure` plugin actions. Marshal 
 - A worktree workspace is matched by its repository's folder, others by the active tab's first pane.
 - `organize` never creates or closes anything.
 - `organize` also sorts the Agents panel by that order. This replaces Herdr's own Agents sort until you run `unconfigure`, or disable or unlink the plugin.
+- Only one plugin sorts the Agents panel at a time. If another takes it over, marshal says so once in a Herdr notification and leaves it be; turn that plugin's Agents view off, then run `restart`. `configure` names a plugin that was sorting it before. If the panel's sort is cleared, marshal takes it back.
 
 These are the rows `configure` adds with Herdr's default theme, Catppuccin Mocha:
 

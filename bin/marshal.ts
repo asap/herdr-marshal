@@ -102,6 +102,31 @@ function setView(report: (message: string) => void = console.log) {
   }).catch((error: Error) => report(`agents view not set: ${error.message}`));
 }
 
+// agent.view.clear clears only the view it names and answers with the one in force, so naming a view nobody sets
+// reads it without changing it: https://github.com/herdrdev/herdr/blob/v0.9.5/src/app/api/agent_view.rs#L43-L71
+async function viewOwner() {
+  const { source } = await call<{ source?: string | null }>('agent.view.clear', { source: `${PLUGIN}.probe` });
+  return source ?? null;
+}
+
+const plugin = (source: string) => source.replace(/^plugin:/, '');
+
+// Another plugin's Agents view replaces marshal's. Marshal says so once rather than fight over the panel, and takes
+// it back only when nobody holds it.
+let warned: string | null = null;
+async function guardView() {
+  const owner = await viewOwner();
+  if (owner === null) return setView(log);
+  if (owner === SOURCE || owner === warned) return;
+  warned = owner;
+  log(`the Agents panel is sorted by ${owner}`);
+  await call('notification.show', {
+    title: 'Marshal: Agents panel taken over',
+    body: `${plugin(owner)} now sorts the Agents panel, so it no longer follows your projects. Turn its Agents view off, then run Marshal: restart.`,
+    sound: 'none',
+  });
+}
+
 // The Agents view stays in place until cleared, so this is the way out.
 async function reset() {
   await stop();
@@ -117,6 +142,9 @@ async function configure(file?: string) {
   const next = addBlock(current ?? '', sidebarRows(colours(current ?? '')));
   if (next !== current) await writeHerdrConfig(next, current);
   await organize(file ?? configFile());
+  const owner = await viewOwner().catch(() => null);
+  if (owner && owner !== SOURCE)
+    console.log(`${plugin(owner)} was sorting the Agents panel. Marshal has taken it over, but if the panel stops following your projects, turn ${plugin(owner)}'s Agents view off.`);
   await setView();
   await start('always', file);
   console.log('marshal is drawing the sidebar; the unconfigure action removes it');
@@ -361,6 +389,7 @@ async function runWatch(file: string) {
   await watch({
     async refresh() {
       await followTheme().catch((error: Error) => log(`theme not followed: ${error.message}`));
+      await guardView().catch((error: Error) => log(`agents view not checked: ${error.message}`));
       const { panes, changes } = await organize(file, { print: false });
       if (changes) log(`${changes} change${changes === 1 ? '' : 's'}`);
       return panes.map((pane) => pane.pane_id);
