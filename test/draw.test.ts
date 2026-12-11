@@ -89,6 +89,16 @@ test('idle agents shade by tier, and a workspace takes its warmest', () => {
   assert.deepStrictEqual(lines(spaces).w, ['line_cool=○ w']);
 });
 
+test('an untitled tab shows its terminal title, else the title its plugin reports', () => {
+  const own = [
+    pane('a', 'w:t1', 'chat', 'blocked', { title: 'Thread', display_agent: 'Room' }),
+    pane('b', 'w:t2', 'claude', 'working', { title: 'reported', terminal_title_stripped: 'Fix login' }),
+  ];
+  const { agents } = draw([row('w', null)], [workspace('w')], [tab('w:t1', 17, '1'), tab('w:t2', 18, '2')], own, look);
+  assert.strictEqual(agents.get('a')!.line_blocked, '× * Thread');
+  assert.strictEqual(agents.get('b')!.line_working, `${Z}  ◐ § Fix login`);
+});
+
 test('Herdr indents a nested worktree itself', () => {
   const { spaces } = draw([row('main', 'app'), { ...row('feature', 'app'), nested: true }], [workspace('main'), workspace('feature')], [], [], look);
   assert.deepStrictEqual(lines(spaces), { main: ['project_head=app', 'line_unknown=· main'], feature: ['line_unknown=· feature'] });

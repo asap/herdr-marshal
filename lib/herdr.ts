@@ -32,6 +32,7 @@ export interface Pane {
   agent?: string | null;
   display_agent?: string | null;
   terminal_title_stripped?: string | null;
+  title?: string | null;
   agent_status?: Status;
   agent_session?: { agent: string; kind: string; value: string } | null;
   tokens?: Record<string, string>;
