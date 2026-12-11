@@ -105,10 +105,11 @@ function indent(columns: number, firstRow: boolean) {
 const TREE = 2;
 const PAST_TREE = TREE + 2;
 
-// An unnamed tab reports its number as its label.
+// An unnamed tab is labelled with its place in the workspace, which isn't always its number. An agent that a
+// plugin draws has no terminal title, only the title the plugin reports for it.
 function name(pane: Pane, tab: Tab | undefined) {
-  if (tab && tab.label !== String(tab.number)) return tab.label;
-  return pane.terminal_title_stripped || pane.display_agent || pane.agent || pane.pane_id;
+  if (tab && !/^\d+$/.test(tab.label)) return tab.label;
+  return pane.terminal_title_stripped || pane.title || pane.display_agent || pane.agent || pane.pane_id;
 }
 
 export interface Look {

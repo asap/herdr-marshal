@@ -49,7 +49,7 @@ rows = [[{ token = "$project_head", fg = "#cdd6f4", bold = true }, { token = "$c
 Each agent is one line: status mark, agent mark, name.
 
 - The status marks are Herdr's own, and follow its `status_indicators` setting (`dots` or `symbols`).
-- The name is the tab's name, or the agent's terminal title when the tab has only a number, or the agent's name.
+- The name is the tab's name, or, when the tab has only a number, the agent's terminal title, the title its plugin reports, or the agent's name.
 - Each state is drawn into a token of its own, so the whole line takes that state's colour. The colours are your Herdr theme's own: red for blocked and yellow for working, as Herdr draws them, green for done, and its muted grey for unknown. Colours you set under `[theme.custom]` (as `#rrggbb`) win.
 - When you change `theme.name`, marshal rewrites its rows with the new theme's colours on its next redraw. With `auto_switch` on, or the `terminal` theme, marshal can't know the colours, so it uses fixed ones that reach 3:1 contrast on both light and dark backgrounds.
 - Idle lines fade in three steps by how long ago the agent last worked: the theme's secondary text colour under 15 minutes, then its greys, and after 2 hours a dimmed grey. With the fixed colours they step through bold, plain and dimmed instead. Herdr doesn't report when an agent went idle, so marshal notes it, in a file in the plugin state directory so it survives a restart. An agent that was already idle when marshal started is placed from its Claude Code transcript, or shown plain until marshal sees it work.
