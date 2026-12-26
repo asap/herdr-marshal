@@ -31,6 +31,12 @@ test('one lock holder at a time, and a dead holder is replaced', () => {
   assert.equal(holder(file), null);
   assert.ok(acquire(file));
   release(file);
+
+  // A reused pid: alive, but not a watcher.
+  fs.writeFileSync(file, String(process.ppid));
+  assert.equal(holder(file), null);
+  assert.ok(acquire(file));
+  release(file);
 });
 
 const tick = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));

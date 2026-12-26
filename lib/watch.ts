@@ -1,6 +1,7 @@
 // The resident redraw loop: it sleeps until Herdr reports a change or a watched file is saved, and wakes once a
 // minute regardless.
 
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -56,6 +57,7 @@ export function stateFile(name: string) {
 // One watcher per Herdr server.
 export const lockFile = () => stateFile('watch.pid');
 
+// A live pid is not enough: after a crash or reboot it can belong to any other program.
 export function holder(file: string) {
   let pid: number;
   try {
@@ -64,12 +66,11 @@ export function holder(file: string) {
     return null;
   }
   if (!Number.isInteger(pid) || pid <= 0) return null;
-  try {
-    process.kill(pid, 0);
-    return pid;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM' ? pid : null;
-  }
+  if (pid === process.pid) return pid;
+  const ps = spawnSync('ps', ['-ww', '-p', String(pid), '-o', 'command='], { encoding: 'utf8' });
+  // Without a usable `ps`, trust the lock rather than risk a second watcher.
+  if (ps.error) return pid;
+  return /marshal\.ts watch\b/.test(ps.stdout) ? pid : null;
 }
 
 // The pid is written before the link, so no reader ever sees an empty lock file.
